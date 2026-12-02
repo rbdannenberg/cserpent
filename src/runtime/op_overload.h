@@ -82,7 +82,7 @@ bool operator==(Any lhs, int rhs);
 bool operator==(Any lhs, Any rhs);
 //bool operator==(Any lhs, String rhs);
 //bool operator==(Any lhs, StringPtr rhs);
-bool operator==(Any lhs, ArrayPtr rhs);
+bool operator==(Any lhs, Array_ptr rhs);
 bool operator==(Any lhs, Symbol rhs);
 bool operator==(Symbol &lhs, Symbol &rhs);
 bool operator!=(Any lhs, Any rhs);
@@ -97,7 +97,7 @@ constexpr bool is_comparable = std::disjunction<
         std::is_same<T, double>,
         std::is_same<T, Symbol>,
         std::is_same<T, Big_string>,
-        std::is_same<T, ArrayPtr>
+        std::is_same<T, Array_ptr>
 >::value;
 
 // Use the variable template in static_assert

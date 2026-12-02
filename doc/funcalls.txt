@@ -21,6 +21,21 @@ pow(x, y) function can be compiled directly to
 pow(x, y) in C++, where x and y must be coerced to
 doubles.
 
+PROTECTION FROM GARBAGE COLLECTION
+
+All parameters are protected by the *caller* and can
+be used directly in the called function. For rest
+parameters, the caller must allocate an array as a 
+local and pass it to the called function. For dict
+parameters, the caller must allocate a dict as a 
+local and pass it to the called function. When the
+callee is known not to call other function using
+PPARMS or KPARMS, these could be used rather than
+allocating an array for rest or dictionary for dict,
+but this is just a future optimization possibility.
+
+DYNAMIC FUNCTION RESOLUTION
+
 For global functions and methods (member functions),
 we can assume we know the declaration at compile
 time because we know all the globals and we know
@@ -83,6 +98,17 @@ then the code for the default value is used in something like
 
 Extra PPARMS are copied into a new array and passed to the
 "rest" argument of foo.
+
+KEYWORD HANDLING
+
+Keyword parameters are entered into KPARMS. The stub extracts known
+keyword parameters from KPARMS using KPARMS.get_rem(key, dft), which
+removes the key-value pair from the dictionary and returns it, or
+else returns the default value.
+
+What's left is a possible Dict parameter.
+
+A PROPOSAL FOR KEYWORD HANDLING
 
 Keyword parameters are trickier because they are unordered.
 We want to extract expected values as shown above. When the

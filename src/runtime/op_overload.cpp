@@ -5,8 +5,8 @@
 #include "obj.h"
 #include "any_utils.h"
 #include "symbol.h"
-#include "op_overload.h"
 #include "array.h"
+#include "op_overload.h"
 #include "csstring.h"
 #include <iostream>
 
@@ -69,10 +69,10 @@ Any operator+ (Any lhs, const char *rhs) {
     }
 }
 
-Any operator+ (Any lhs, ArrayPtr rhs) {
+Any operator+ (Any lhs, Array_ptr rhs) {
     if (is_array(lhs)) {
-        Heap_obj *heap_obj = to_heap_obj(lhs);
-        return Any{to_array(lhs) + rhs};
+        Array_ptr lhs_array = to_array(lhs);
+        return Any{*lhs_array + *rhs};
     }
     return type_error(lhs);
 }
@@ -456,10 +456,10 @@ bool operator==(Any lhs, StringPtr rhs) {
 }
 */
 
-bool operator==(Any lhs, ArrayPtr rhs) {
+bool operator==(Any lhs, Array_ptr rhs) {
     if (!is_array(lhs)) return false;
     
-    return ArrayPtr(to_array(lhs)) == rhs;
+    return Array_ptr(to_array(lhs)) == rhs;
 }
 
 bool operator==(Any lhs, Symbol *rhs) {

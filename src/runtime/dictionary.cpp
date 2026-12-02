@@ -6,6 +6,7 @@
 #include "obj.h"
 #include "op_overload.h"
 #include "dict.h"
+#include "array.h"
 #include "op_overload.h"
 
 

@@ -347,8 +347,6 @@ int64_t Dict::find(Any key, bool inserting)
             } else if (is_str(entry_key)) {
                 int64_t len2;
                 const char *str2 = get_c_str(entry_key, &len2);
-                // Big_string storage is not padded, so compare only
-                // the actual length rather than rounding up.
                 if (((len1 == len2) &&
                      (memcmp(str1, str2, len1) == 0))) {
                     return index * 2;
@@ -432,4 +430,22 @@ Any Dict::inverse(Any val)
 Dict *Dict::copy()
 {
     return new Dict(this);
+}
+
+
+std::ostream &operator<<(std::ostream &os, Dict_ptr x)
+{
+    std::vector<Any> &data = *(x->get_vector());
+    os << "{";
+    for (auto i = data.begin(); i != data.end(); i += 2) {
+        Any key = *i;
+        if (!key.is(DICT_DELETED) && !key.is(DICT_EMPTY)) {
+            os << key << ": " << *(i + 1);
+            if (i != data.end() - 2) {
+                os << ", ";
+            }
+        }
+    }
+    os << "}";
+    return os;
 }

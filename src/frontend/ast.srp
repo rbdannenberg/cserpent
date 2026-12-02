@@ -423,6 +423,23 @@ class Function:
     def accept(visitor):
         visitor.visitFunction(this)
 
+    def return_type():
+        signature[5]
+
+    def required_parms():
+        signatures[0]
+
+    def optional_parms():
+        signatures[1]
+
+    def keyword_parms():
+        signatures[2]
+
+    def rest_parms():
+        signatures[3]
+
+    def dict_parm():
+        signatures[4]
 
 
 class Class:
@@ -501,7 +518,8 @@ def print_ast(ast, optional prefix = "", name):
         if ast.local_flag:
             print "(local_flag) "
         if isinstance(id, Identifier):
-            print (id.classname + "::") if id.classname else ""; id.name; " to... "
+            print (id.classname + "::") if id.classname else "";
+            print     id.name; " to... "
         else:
             print // newline after "Assignment "
             print_ast(id, prefix + "----", "identifier")

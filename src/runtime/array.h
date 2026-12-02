@@ -47,30 +47,32 @@ protected:
     std::vector<Any> * get_vector() const;
 
 };
+typedef Array *Array_ptr;
 
 int64_t len(Array *x);
 
-Array *subseq(Array *x, int64_t start,
-              int64_t end = std::numeric_limits<int64_t>::max());
 bool is_equal(Array *lhs, Array *rhs);
 
 inline Array empty_array {};
 
-struct ArrayPtr {
+/*
+struct Array_ptr {
     Array* ptr;
 
-    ArrayPtr() : ptr(nullptr) {}
-    ArrayPtr(Array* p) : ptr(p) {}
+    Array_ptr() : ptr(nullptr) {}
+    Array_ptr(Array* p) : ptr(p) {}
     operator Array*() const { return ptr; }
     Array *operator ->() const { return ptr; }
 };
+*/
 
-ArrayPtr array(int64_t size);
+Array_ptr array(int64_t size);
 
-ArrayPtr operator+(ArrayPtr lhs, ArrayPtr rhs);
+Array_ptr operator+(Array &lhs, Array &rhs);
 
-bool operator==(ArrayPtr lhs, ArrayPtr rhs);
+bool operator==(Array &lhs, Array &rhs);
 
-std::ostream& operator<<(std::ostream& os, ArrayPtr x);
+std::ostream& operator<<(std::ostream& os, Array_ptr x);
 
-ArrayPtr subseq(ArrayPtr x, int64_t start, int64_t end = std::numeric_limits<int64_t>::max());
+Array_ptr subseq(Array_ptr x, int64_t start,
+                 int64_t end = std::numeric_limits<int64_t>::max());

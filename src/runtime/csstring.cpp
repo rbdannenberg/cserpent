@@ -11,6 +11,7 @@
 #include "header.h"
 #include "heap_obj.h"
 #include "obj.h"
+#include "array.h"
 #include "op_overload.h"
 #include "csstring.h"
 

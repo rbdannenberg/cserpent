@@ -94,4 +94,7 @@ public:
     void set_slot(int i, int64_t x) { slots[i] = Any{x}; }
     void set_slot(int i, double x) { slots[i] = Any{x}; }
     void set_slot(int i, bool x) { slots[i] = Any{x}; }
+    // Obj * is used to set symbol function values to function pointers
+    // this is basically a hack to retain the pointer but store it in a slot
+    void set_slot(int i, Obj *x) { slots[i] = Any{x}; }
 };

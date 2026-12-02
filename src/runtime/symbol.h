@@ -29,7 +29,8 @@ public:
 
     Any name() const { return slots[0]; }
     Any *value() { return (Any *) (slots[1].integer); }
-    Any func() { return slots[2]; }
+    using Func_ptr = Any (*)();
+    Func_ptr func() { return reinterpret_cast<Func_ptr>(slots[2].heap_obj); }
     Any_type symbol_type() { return (Any_type) (slots[3].integer); }
     Cs_class *symbol_class() { return (Cs_class *) (slots[4].integer); }
 

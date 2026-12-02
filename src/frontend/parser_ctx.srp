@@ -129,6 +129,9 @@ class ParseContext:
     def possible_linewrap():
         tokenizer.linewrap_flag = true
 
+    def no_linewrap():
+        tokenizer.linewrap_flag = false
+
     def skip_whitespace():
         var curr_pos = pos
         for i = pos to len(input):

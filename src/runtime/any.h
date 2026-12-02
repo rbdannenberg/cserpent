@@ -3,7 +3,8 @@
 #include <functional>
 #include <utility>
 #include <cassert>
-// Any should be the root of all includes. Therefore it should not include any other project file.
+// Any should be the root of all includes.
+// Therefore it should not include any other project file.
 
 #pragma once
 
@@ -21,7 +22,7 @@ using std::size_t;
 
 class Big_string;
 class Array;
-struct ArrayPtr;
+// struct Array_ptr;
 class Symbol;
 class Dict;
 class Heap_obj;
@@ -92,7 +93,7 @@ public:
     // explicit Any(String &x);
 //    explicit Any(Symbol &x);
     explicit Any(Symbol *x);
-    // explicit Any(ArrayPtr x);
+    // explicit Any(Array_ptr x);
     explicit Any(const char *x);
     explicit Any(std::string &x);
     explicit Any(bool x);
@@ -108,7 +109,7 @@ public:
     Any& operator=(StringPtr x);
     Any& operator=(Symbol *x);
     // Any& operator=(Array *x);
-    Any& operator=(ArrayPtr x);
+    Any& operator=(Array_ptr x);
     // Any& operator=(Dict *x);
     Any& operator=(Heap_obj *x);
     Any& operator=(const char *x);

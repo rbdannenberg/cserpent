@@ -45,6 +45,6 @@ String toupper(String s);
 String tolower(String s);
 Any is_equal(Any lhs, Any rhs);
 
-Any apply(Symbol function, Array *argarray);
+Any apply(Symbol *function, Array *argarray);
 Any sendapply(Obj& obj, Symbol method, Array *argarray);
 Any sendapply(Any obj, Symbol method, Array *argarray);

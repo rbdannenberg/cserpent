@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <cstdio>
 #include "any.h"
-#include "op_overload.h"
 #include "gc.h"
 #include "header.h"
 #include "heap_obj.h"
@@ -13,6 +12,7 @@
 #include "array.h"
 #include "dict.h"
 #include "symbol.h"
+#include "op_overload.h"
 #include "csstring.h"
 
 /**
@@ -97,7 +97,7 @@ Any::Any(Array *x) {
     integer = reinterpret_cast<uint64_t>(x);
 }
 
-Any::Any(ArrayPtr x) {
+Any::Any(Array_ptr x) {
     heap_obj = x.ptr;
 }
 */
@@ -204,7 +204,7 @@ Any& Any::operator=(Array *x) {
 */
 
 /*
-Any& Any::operator=(ArrayPtr x) {
+Any& Any::operator=(Array_ptr x) {
     integer = reinterpret_cast<uint64_t>(x.ptr);
     return *this;
 }

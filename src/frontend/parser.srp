@@ -7,7 +7,7 @@ TYPE_NAMES = ["int", "real", "array", "dict", "bool", "symbol"]
 
 FS_DECLARATION = ["var", "int", "real", "array", "dict", "bool", "symbol"]
 
-FS_LITERAL = [TK_INT, TK_REAL, TK_STRING]
+FS_LITERAL = [TK_INT, TK_REAL, TK_STRING, TK_SYMBOL]
 
 FS_EXPRESSION = FS_LITERAL + [
     TK_IDENTIFIER,
@@ -82,6 +82,7 @@ def parse_arg_list(ctx):
         add_to_arg_lists(entry, args, kwargs)
 
         while ctx.get_token(",", false):
+            skip_linebreaks(ctx)
             entry = parse_arg_list_entry(ctx)
             if isnull(entry):
                 print "FAIL FROM parse_arg_list, no entry after comma"
@@ -270,11 +271,207 @@ def parse_expression(ctx):
 
 ### STATEMENT ###
 
+NEWLINE_OR_SEMICOLON = [TK_NEWLINE, ";"]
+CLASS_OR_DEF = ["class", "def"]
 
-def parse_statement(ctx):
+def parse_general_newline(ctx):
+    // allow semicolons before the newline
+    var got_token
+    while ctx.peek_token(";", false):
+        got_token = ctx.get_token()
+    if got_token:
+        ctx.unget_token(got_token);
+    // we flushed the semicolons; now we need a newline
+    return ctx.get_token(TK_NEWLINE)
+
+
+//def parse_simple_stmts(ctx):
+//# parses var, return, print, display, assignment, possibly
+//# with multiple statements on a line separated by semicolons
+//    var iden = nil
+//    var exps = nil
+//    var ast = nil
+//
+//    # val decl with `var`
+//    if ctx.peek_token(FS_DECLARATION, false):
+//        type = intern(ctx.get_token().content)
+//        iden = ctx.get_token(TK_IDENTIFIER)  // get the identifier
+//        iden = iden.content if iden else "MISSING_IDENTIFIER"
+//        if ctx.get_token("=", false):  // look for initial value
+//            ast = parse_expression(ctx)
+//            if isnull(ast):
+//                return nil
+//            ast = DeclarationNAssignment(type, iden, ast, ctx)
+//        else:
+//            ast = Declaration(iden, type, ctx.in_function)
+//
+//    # return
+//    elif ctx.peek_token("return", false):
+//        var return_token = ctx.get_token()  // get the location of "return"
+//        if ctx.peek_token(FS_EXPRESSION, false):
+//            ast = parse_expression(ctx)
+//            if isnull(ast):
+//                return nil
+//            ast = ReturnStatement(ast)
+//        else:
+//            ctx.peek_token(NEWLINE_OR_SEMICOLON)  // need newline or semicolon
+//            if isnull(parse_general_newline(ctx)):
+//                return nil
+//            var return_val = Literal(ctx, return_token, 'any')
+//            return_val.value = "nil"
+//            ast = ReturnStatement(return_val)
+//
+//    # standalone expression
+//    elif ctx.peek_token(FS_EXPRESSION, false):
+//        var lhs = parse_expression(ctx)
+//        if isnull(lhs):
+//            return nil
+//        var eq = ctx.get_token("=", false)
+//        if eq:
+//            var rhs = parse_expression(ctx)
+//            if isnull(rhs):
+//                return nil
+//            
+//            if not (isinstance(lhs, Identifier) or
+//                    isinstance(lhs, GetAttribute) or isinstance(lhs, Index)):
+//                ctx.err(
+//                    eq.range,
+//                    "LHS of assignment must be identifier, attribute or index"
+//                )
+//                return nil
+//            ast = Assignment(lhs, rhs, ctx.in_function)
+//        
+//        else:
+//            ast = StandaloneExpression(lhs)
+//    
+//    # print statements
+//    elif ctx.get_token("print", false):
+//        var print_endl = true  // means that the next token cannot be a comma
+//            // or semicolon (either no expression yet, or just parsed a comma
+//            // or semicolon and don't want another.  If !print_endl is followed
+//            // by semicolon, the semicolon is not part of print but a separator
+//            // and there can be another statement.
+//        exps = []
+//        var done = false
+//        var range
+//        while not done:
+//            var peek = ctx.peek_token()
+//            if peek.tk_type == TK_EOF:
+//                return nil
+//            elif peek.tk_type == TK_NEWLINE or
+//               ((not print_endl) and ctx.peek_token(";", false)):
+//                if print_endl:
+//                    exps.append(Literal(ctx, "\"\\n\"", 'string'))
+//                done = true
+//            else:
+//                display "@@ print stmt parsing expression", peek
+//                var exp = parse_expression(ctx)
+//                range = ctx.peek_token().range
+//                if exp:
+//                    exps.append(exp)
+//                    print_endl = true
+//                    peek = ctx.peek_token()
+//                    display "@@ print stmt after expr", peek
+//                    if peek.tk_type == TK_EOF:
+//                        return nil
+//                    elif peek.tk_type == TK_NEWLINE:
+//                        exps.append(Literal(ctx,
+//                                            Token(TK_STRING, "\"\\n\"", range),
+//                                            'string'))
+//                        done = true  // newline is read after statement
+//                    elif peek.content == ",":
+//                        exps.append(Literal(ctx,
+//                                            Token(TK_STRING, "\" \"", range),
+//                                            'string'))
+//                        ctx.get_token()  // consume ","
+//                        print_endl = false
+//                    elif peek.content == ";":
+//                        ctx.get_token()  // consume ";"
+//                        print_endl = false
+//                    # otherwise error
+//                    else:
+//                        print "ERROR: syntax in print statement"
+//                        return nil
+//        ast = StandaloneExpression(
+//                      FunctionCall("print", ArgumentList(exps, {})))
+//
+////
+////        var semicolon_encountered = 0
+////        if not parse_expression(ctx):
+////            return nil
+////        exps.append(ctx.pop_result())
+////
+////        while ctx.peek_token([",", ";"], false) and
+////              semicolon_encountered <= 1:
+////            var sep = ctx.get_token().content
+////            if sep == ";":
+////                semicolon_encountered = semicolon_encountered + 1
+////            else:
+////                exps.append(Literal(ctx, "\" \"", 'string'))
+////
+////            if semicolon_encountered <= 1:
+////                if not parse_expression(ctx):
+////                    return nil
+////                exps.append(ctx.pop_result())
+////
+////        var last_tok = ctx.input[ctx.pos - 1]
+////        if last_tok.content == ";" and semicolon_encountered == 2:
+////            ctx.pos = ctx.pos - 1
+////
+////        ctx.set_result(StandaloneExpression(FunctionCall("print", ArgumentList(exps, {}))))
+//
+//    # display statements
+//    elif ctx.get_token("display", false):
+//        print_endl = true
+//        exps = []
+//
+//        while not done:
+//            if ctx.peek_token(TK_NEWLINE, false):
+//                done = true
+//            elif not parse_expression(ctx):
+//                return nil
+//            else:
+//                exps.append(ctx.pop_result())
+//                // now we have expression; check for comma
+//                if ctx.get_token(",", false):
+//                    print_endl = false
+//
+//        ast = StandaloneExpression(
+//                      FunctionCall("display", ArgumentList(exps, {})))
+//
+//    else:
+//        ctx.err_fset_miss(FS_EXPRESSION + ["return", "var", "print", "display"])
+//        return nil
+//
+//    var next_token = ctx.peek_token(nil, false)
+//    display "$ at end of parse_simple_stmts before skip_eol", next_token
+//    if not ctx.skip_eol():
+//        return nil
+//    return ast
+
+
+def parse_stmts(ctx):
+    var stmts
+    if ctx.peek_token(FS_CONTROL, false):
+        display "parse_stmts calling parse_control for", ctx.peek_token()
+        stmts = [parse_control(ctx)]
+    else:
+        display "parse_stmts calling parse_simple_stmts for", ctx.peek_token()
+        stmts = parse_simple_stmts(ctx)
+    display "parse_stmts returns", stmts
+    return stmts
+
+
+def parse_stmt_2(ctx):
+# since there can be multiple statements on one line, this returns a list of
+# of statements
     var iden = nil
     var exps = nil
     var ast = nil
+    var statements = []
+
+//    if ctx.peek_token(CLASS_OR_DEF, false):
+//        return parse_decl_2(ctx, false)
 
     # val decl with `var`
     if ctx.peek_token(FS_DECLARATION, false):
@@ -288,19 +485,27 @@ def parse_statement(ctx):
             ast = DeclarationNAssignment(type, iden, ast, ctx)
         else:
             ast = Declaration(iden, type, ctx.in_function)
+        return ast
 
-    # return
+    # return - follows serpent's compiler.cpp
     elif ctx.peek_token("return", false):
-        var return_token = ctx.get_token()
+        print "$$$$$$$$$$$$$$$$$$$$$$$$ got return $$$$$$$$$$$$$$$$$$$$$$"
+        var return_token = ctx.get_token()  // get the location of "return"
         if ctx.peek_token(FS_EXPRESSION, false):
             ast = parse_expression(ctx)
             if isnull(ast):
+                print "in parse_stmt_2 parsing return: "
+                print   "parse_expression returned nil"
                 return nil
             ast = ReturnStatement(ast)
         else:
+            ctx.peek_token(NEWLINE_OR_SEMICOLON)  // need newline or semicolon
+            if isnull(parse_general_newline(ctx)):
+                return nil
             var return_val = Literal(ctx, return_token, 'any')
             return_val.value = "nil"
             ast = ReturnStatement(return_val)
+        return ast
 
     # standalone expression
     elif ctx.peek_token(FS_EXPRESSION, false):
@@ -321,9 +526,10 @@ def parse_statement(ctx):
                 )
                 return nil
             ast = Assignment(lhs, rhs, ctx.in_function)
-        
         else:
             ast = StandaloneExpression(lhs)
+            // return parse_rest_of_line(ast, ctx)
+        return ast
     
     # print statements
     elif ctx.get_token("print", false):
@@ -375,31 +581,8 @@ def parse_statement(ctx):
                         return nil
         ast = StandaloneExpression(
                       FunctionCall("print", ArgumentList(exps, {})))
-
-//
-//        var semicolon_encountered = 0
-//        if not parse_expression(ctx):
-//            return nil
-//        exps.append(ctx.pop_result())
-//
-//        while ctx.peek_token([",", ";"], false) and
-//              semicolon_encountered <= 1:
-//            var sep = ctx.get_token().content
-//            if sep == ";":
-//                semicolon_encountered = semicolon_encountered + 1
-//            else:
-//                exps.append(Literal(ctx, "\" \"", 'string'))
-//
-//            if semicolon_encountered <= 1:
-//                if not parse_expression(ctx):
-//                    return nil
-//                exps.append(ctx.pop_result())
-//
-//        var last_tok = ctx.input[ctx.pos - 1]
-//        if last_tok.content == ";" and semicolon_encountered == 2:
-//            ctx.pos = ctx.pos - 1
-//
-//        ctx.set_result(StandaloneExpression(FunctionCall("print", ArgumentList(exps, {}))))
+        skip_linebreaks(ctx)
+        return ast
 
     # display statements
     elif ctx.get_token("display", false):
@@ -419,40 +602,76 @@ def parse_statement(ctx):
 
         ast = StandaloneExpression(
                       FunctionCall("display", ArgumentList(exps, {})))
+        skip_linebreaks(ctx)
+        return ast
 
     else:
         ctx.err_fset_miss(FS_EXPRESSION + ["return", "var", "print", "display"])
         return nil
 
-    var next_token = ctx.peek_token(nil, false)
-    display "$ at end of parse_statement before skip_eol", next_token
-    if not ctx.skip_eol():
-        return nil
-    return ast
+    return nil
+
 
 
 ### MULTILINE ###
 
+def parse_simple_stmts(ctx):
+# parse a multi-line simple statement (var, print, display, assign, expr)
+    var content = []
+//    if isnull(ctx.get_token(TK_NEWLINE, false)):
+//        return parse_stmt_2(ctx)
+//    if not ctx.indent():
+//        return nil
+    var parse_a_statement = true
+    while parse_a_statement or not ctx.peek_token(TK_DEDENT, false):
+        print "$$$$$$$$$$$$$$$$ entering parse_stmt_2 $$$$$$$$$$$$$$$$$$$"
+        var stmt = parse_stmt_2(ctx)
+        display "*** parse_stmt_2 returned stmt", stmt
+        if isnull(stmt):
+            return nil
+        content.append(stmt)
+        if not ctx.get_token(";", false):
+            display "parse_simple_stmts returning", content
+            return content
+        parse_a_statement = false  // might get DEDENT here
+
+//            if ctx.get_token(TK_NEWLINE):
+//                print "- got newline"
+//                skip_linebreaks(ctx)
+//                parse_a_statement = false  // might get DEDENT here
+//            else:
+//                print "ERROR: expected newline"
+//                return nil
+//        display "- end of loop", parse_a_statement, 
+//        display ctx.peek_token(TK_DEDENT, false)
+        // else we got ";" so expect a statement now: parse_a_statement is true
+            
+//    return content
+//    got TK_DEDENT in while loop conditional
+//    return Block(content, ctx.get_token())  // get TK_DEDENT
+        
+
+
 def parse_block(ctx):
+    print "parse_block begins, next token", ctx.peek_token()
     if not (ctx.get_token(TK_NEWLINE) and ctx.indent()):
         return nil
 
     var content = []
-    skip_linebreaks(ctx)
+    ctx.possible_linewrap()
     while not ctx.peek_token(TK_DEDENT, false):
-        skip_linebreaks(ctx)
-        var stmt
-        if ctx.peek_token(FS_CONTROL, false):
-            stmt = parse_control(ctx)
-        else:
-            stmt = parse_statement(ctx)
-        if isnull(stmt):
-            return nil
-        content.append(stmt)
-        display "&&&parse_block got stmt", content
+        ctx.possible_linewrap()
+        display "parse_block calling parse_stmts", ctx.peek_token()
+        var stmts = parse_stmts(ctx)
+        display "parse_stmts returns", stmts
+        if isnull(stmts):
+            return nil    
+        content = content + stmts
+        display "&&&parse_block now has", content
         skip_linebreaks(ctx)
 
     var end_token = ctx.dedent()
+    display "parse_block got dedent", content
     if not end_token
         return nil
     return Block(content, end_token)
@@ -468,9 +687,9 @@ def parse_if(ctx):
     if isnull(if_block):
         return nil
     var elifs = []
-    skip_linebreaks(ctx)
+    ctx.possible_linewrap()
     while ctx.get_token("elif", false):
-        skip_linebreaks(ctx)
+        ctx.possible_linewrap()
         var cond = parse_expression(ctx)
         if isnull(cond):
             return nil
@@ -479,7 +698,7 @@ def parse_if(ctx):
         if isnull(block):
             return nil
         elifs.append([cond, block])
-        skip_linebreaks(ctx)
+        ctx.possible_linewrap()
     
     var else_block = nil
     if ctx.get_token("else", false):
@@ -518,56 +737,64 @@ def parse_for(ctx):
         var_type = nil
     else:
         var_name = var_name.content
-    if isnull(ctx.get_token("=")):
-        return nil
-    var start = parse_expression(ctx)
-    if isnull(start):
-        return nil
-    var to_token = ctx.get_token("to")
-    if not to_token:
-        return nil
-    var end = parse_expression(ctx)
-    if not end:
-        return nil
-    var amount
-    if ctx.get_token("by", false):
-        amount = parse_expression(ctx)
-        if isnull(amount):
+    if ctx.get_token("=", false):
+        var start = parse_expression(ctx)
+        if isnull(start):
             return nil
-    else:  # use "to" as the location for implied "by 1"
-        amount = Literal(ctx, to_token, 'int')
-        amount.value = "1"
-    ctx.get_token(":", false)
-    var block = parse_block(ctx)
-    if not block:
-        return nil
-    
-    if not var_type:  // see if we can figure out type. If not, use int
-        // if initial value is a literal integer (e.g., 0) and the increment
-        // is either a literal integer or omitted, then var_type is "int".
-        // if either initial value or increment is a literal float, then
-        // var_type is "real". Otherwise, var_type is "any".
-        var_type = "any"
-        if isinstance(start, Literal):
-            var start_type = start.value_type
-            if start_type == 'int':
-                if isinstance(amount, Literal):
-                    var amount_type = amount.value_type
-                    if amount_type == 'int':
-                        var_type = "int"
-                    elif amount_type == 'real'
-                        var_type = "real"
-                    else:
-                        ctx.err(amount.range, "increment must be a number")
-                        return nil
-            elif start_type == 'real':
-                var_type = "real"
-            else:
-                display "parsefor error", start, start.value
-                ctx.err(start.range, "start value must be a number")
+        var to_token = ctx.get_token("to")
+        if not to_token:
+            return nil
+        var end = parse_expression(ctx)
+        if not end:
+            return nil
+        var amount
+        if ctx.get_token("by", false):
+            amount = parse_expression(ctx)
+            if isnull(amount):
                 return nil
+        else:  # use "to" as the location for implied "by 1"
+            amount = Literal(ctx, to_token, 'int')
+            amount.value = "1"
+        ctx.get_token(":", false)
+        var block = parse_block(ctx)
+        if isnull(block):
+            return nil
 
-    return ForRange(var_type, var_name, start, end, amount, block)
+        if not var_type:  // see if we can figure out type. If not, use int
+            // if initial value is a literal integer (e.g., 0) and the increment
+            // is either a literal integer or omitted, then var_type is "int".
+            // if either initial value or increment is a literal float, then
+            // var_type is "real". Otherwise, var_type is "any".
+            var_type = "any"
+            if isinstance(start, Literal):
+                var start_type = start.value_type
+                if start_type == 'int':
+                    if isinstance(amount, Literal):
+                        var amount_type = amount.value_type
+                        if amount_type == 'int':
+                            var_type = "int"
+                        elif amount_type == 'real'
+                            var_type = "real"
+                        else:
+                            ctx.err(amount.range, "increment must be a number")
+                            return nil
+                elif start_type == 'real':
+                    var_type = "real"
+                else:
+                    display "parsefor error", start, start.value
+                    ctx.err(start.range, "start value must be a number")
+                    return nil
+        return ForRange(var_type, var_name, start, end, amount, block)
+    elif ctx.get_token("in"):  // error if "in" not found
+        var seq = parse_expression(ctx)
+        if isnull(seq):
+            return nil
+        ctx.get_token(":", false)
+        block = parse_block(ctx)
+        if isnull(block):
+            return nil
+        var_type = "any"
+        return ForEach(var_name, seq, block)
 
 
 def parse_control(ctx):
@@ -588,6 +815,8 @@ def skip_linebreaks(ctx):
 
 ### DECL STUFF ###
 
+comma_or_closeparen = [",", ")"]
+
 def parse_formals(ctx):
 # returns [requireds, optionals, keywords, restparam, dictparam]
 # or false if there is a syntax error
@@ -597,9 +826,15 @@ def parse_formals(ctx):
     var restparam
     var dictparam
     var formal_type = 'required'
-    while ctx.peek_token(TK_IDENTIFIER, false):
+    while true:
+        ctx.possible_linewrap()
         var ptype = "var"
         var pname = ctx.get_token().content
+        if pname == ")":
+            display "parse_formals", requireds, optionals, keywords,
+            display                  restparam, dictparam
+            ctx.no_linewrap()
+            return [requireds, optionals, keywords, restparam, dictparam]
         display "parse_formals initial pname", pname
         var pdefault = nil
         if pname == "optional" or pname == "keyword" or pname == "rest" or
@@ -644,17 +879,12 @@ def parse_formals(ctx):
             keywords.append(pdefault)
         elif formal_type == 'rest':
             restparam = pname
+            display "restparam", restparam, pname
         elif formal_type == 'dictionary':
             dictparam = pname
-        if not ctx.get_token(",", false):
-            if not ctx.get_token(")"):
+        if not ctx.get_token(",", false):  // continue if ","
+            if not ctx.peek_token(")", false):  // continue if ")"
                 return nil
-            display "parse_formals", requireds, optionals, keywords,
-            display                  restparam, dictparam
-            return [requireds, optionals, keywords, restparam, dictparam]
-    if not ctx.get_token(")"):
-        return nil
-    return array(5)  // == [nil, nil, nil, nil, nil]
 
 
 def parse_function(ctx):
@@ -680,9 +910,18 @@ def parse_function(ctx):
 
     params.append(ftype)  // last element in signature is function return type
     ctx.get_token(":", false)
+
+    display "parse_function calling parse_block", ctx.peek_token()
     var stmts = parse_block(ctx)
+    display "parse_block returns", stmts
+
+//    if isnull(ctx.peek_token(TK_NEWLINE, false)):
+//        stmts = [ parse_one_stmt(ctx) ]
+//    var stmts = parse_block(ctx)
+
     ctx.in_function = false
     if isnull(stmts):
+        print "in parse_function: parse_block returned nil"
         return nil
 
     # TODO: optionals
@@ -749,6 +988,7 @@ def parse_global_decls(ctx):
     while not ctx.at_eof():
         display "parse_global_decls not at eof", tokenizer.current
         skip_linebreaks(ctx)
+//        ctx.possible_linewrap()
         display "parse_global_decls after skip_linebreaks", tokenizer.current
 
         if ctx.get_token("class", false):
@@ -765,6 +1005,7 @@ def parse_global_decls(ctx):
         elif ctx.get_token("def", false):
             var func = parse_function(ctx)
             if isnull(func):
+                print "in parse_global_decls: parse_function returned nil"
                 return nil
             decls.append(func)
 
@@ -775,12 +1016,12 @@ def parse_global_decls(ctx):
             decls.append(ctrl)
         
         else:
-            var stmt = parse_statement(ctx)
+            var stmts = parse_simple_stmts(ctx)
             var next_token = ctx.peek_token()
-            display "$ after parse_global_decls parse_statement", next_token
-            if isnull(stmt):
+            display "$ after parse_global_decls parse_simple_stmts", next_token
+            if isnull(stmts):
                 return nil
-            decls.append(stmt)
+            decls = decls + (stmts)
 
         next_token = ctx.peek_token()
         display "$ at end of parse_global_decls loop", next_token

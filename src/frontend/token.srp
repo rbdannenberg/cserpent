@@ -77,7 +77,9 @@ class Token:
         tk_type = tk_type_
         content = content_
         range = range_
-        // display "Token constructor", tk_type, content, range
+        if content_ == "\n":
+            content_ = "\\n"
+        display "Token constructor", tk_type, content_, range
 
 
     def to_str():
@@ -507,8 +509,8 @@ class Tokenizer:
                 while current.tk_type == TK_COMMENT or
                       current.tk_type == TK_NEWLINE or
                       current.tk_type == TK_SPACES:
+                    display "maybe_non_indent_dedent_mode skip", current
                     current = scan_token()
-//                    display "maybe_non_indent_dedent_mode wrap", current
                 return
             if current.tk_type != TK_SPACES:
                 return

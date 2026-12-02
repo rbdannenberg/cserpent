@@ -76,6 +76,29 @@ public:
         assert(index >= 0);
         return (*get_vector())[index + 1]; }
 
+    Any get(Any key, Any dflt) {
+        int64_t index = find(key, false);
+        if (index >= 0) {
+            return (*get_vector())[index + 1];
+        } else {
+            return dflt;
+        }
+    }
+
+    Any get_rem(Any key, Any dflt) {
+        int64_t index = find(key, false);
+        if (index >= 0) {
+            Any rslt{(*get_vector())[index + 1]};
+            (*this)[index] = DICT_DELETED;
+            (*this)[index + 1] = Any{0LL};  // nullptr
+            used -= 2;
+            return rslt;
+        } else {
+            return dflt;
+        }
+    }
+
+
     bool bounds_check(int64_t index) {
         return (index >= 0 && index < get_vector()->size()); }
 
@@ -100,6 +123,7 @@ public:
 
     void show();
 
+    friend std::ostream& operator<<(std::ostream& os, Dict *x);
     friend std::string debug_str(Dict *x);
 
 #ifdef GCDEBUG
@@ -107,3 +131,6 @@ public:
     int64 find_string(const char *key);
 #endif
 };
+
+
+std::ostream& operator<<(std::ostream& os, Dict_ptr x);

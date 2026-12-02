@@ -4,7 +4,6 @@
 // Jun 2024
 
 #include "any.h"
-#include "op_overload.h"
 #include "gc.h"
 #include "header.h"
 #include "heap_obj.h"
@@ -14,6 +13,7 @@
 #include "dict.h"
 #include "symbol.h"
 #include "csmem.h"
+#include "op_overload.h"
 #include "runtime.h"
 
 

@@ -1,0 +1,138 @@
+# call.srp -- test call()
+#
+# tests op_call, op_param, op_return
+#
+
+def noarg()
+    return 5
+
+def onearg(arg)
+    return arg + 1
+
+def twoarg(arg1, arg2)
+    return arg1 + arg2
+
+// try every combination of regular, optional, keyword
+// try all 3 + dict, all 3 + rest, and all 5
+
+def opt(optional foo = 7)
+    return foo + 3
+
+def regopt(reg, optional bar = 5)
+    return reg + bar
+
+def keywd(keyword xyz = 3)
+    return xyz + 6
+
+def regkey(reg, keyword xyz = 9)
+    return reg + xyz
+
+def optkey(optional opt = 8, keyword foo = 7)
+    return opt + foo
+
+def regoptkey(v, optional opt = 8, keyword foo = 7)
+    return v + opt + foo
+
+def regoptkeyrest(v, optional opt = 8, keyword foo = 7, rest r)
+    var sum = 0
+    for y in r
+        sum = sum + y
+    return v + opt + foo + sum
+
+def regoptkeydict(v, optional opt = 8, keyword foo = 7, dictionary d)
+    var sum = 0 // sum keys and values just for a test
+    for k in d.keys()
+        sum = sum + d[k]
+    return v + opt + foo + sum
+
+def regoptkeyrestdict(v, optional opt = 8, keyword foo = 7,
+                      rest r, dictionary d)
+    var sum = 0
+    for y in r
+        sum = sum + y
+    for k in d.keys()
+        sum = sum + d[k]
+    return v + opt + foo + sum
+
+if noarg() != 5
+    print "CALL FAILED WITH NO ARGS"
+    exit()
+
+if onearg(27) != 28
+    print "CALL FAILED WITH REG ARG"
+    exit()
+
+if twoarg(12, 34) != 46
+    print "CALL FAILED WITH REG ARGS"
+    exit()
+
+if opt() != 10 or opt(5) != 8
+    print "CALL FAILED WITH OPT ARG"
+    exit()
+    
+if regopt(4) != 9 or regopt(3, 11) != 14
+    print "CALL FAILED WITH REG, OPT ARGS"
+    exit()
+
+if keywd() != 9 or keywd(xyz = 5) != 11
+    print "CALL FAILED WITH KEYWORD ARG"
+    exit()
+
+if regkey(7) != 16 or regkey(8, xyz = 5) != 13
+    print "CALL FAILED WITH REG, KEYWORD ARGS"
+    exit()
+
+if optkey() != 15 or optkey(5) != 12 or optkey(foo = 10) != 18 or
+   optkey(2, foo = 4) != 6
+    print "CALL FAILED WITH OPT, KEYWORD ARGS"
+    exit()
+    
+if regoptkey(100) != 115 or regoptkey(100, 5) != 112 or
+   regoptkey(100, foo = 10) != 118 or regoptkey(100, 2, foo = 4) != 106
+    print "CALL FAILED WITH REG, OPT, KEYWORD ARGS"
+    exit()
+    
+if regoptkeyrest(100) != 115 or regoptkeyrest(100, 5) != 112 or
+   regoptkeyrest(100, foo = 10) != 118 or
+   regoptkeyrest(100, 2, foo = 4) != 106 or
+   regoptkeyrest(100, 2, 3, 4) != 116 or
+   regoptkeyrest(100, 2, 3, 4, foo = -9) != 100
+    print "CALL FAILED WITH REG, OPT, KEYWORD, REST ARGS"
+    exit()
+    
+if regoptkeydict(100) != 115 or regoptkeydict(100, 5) != 112 or
+   regoptkeydict(100, foo = 10) != 118 or
+   regoptkeydict(100, 2, foo = 4) != 106 or
+   regoptkeydict(100, 2, x = 3, y = 4) != 116 or
+   regoptkeydict(100, 2, foo = 4, x = 3, y = 4) != 113 or
+   regoptkeydict(100, 2, x = 3, y = 4, foo = -9) != 100
+    print "CALL FAILED WITH REG, OPT, KEYWORD, DICT ARGS"
+    exit()
+    
+if regoptkeyrestdict(100) != 115 or regoptkeyrestdict(100, 5) != 112 or
+   regoptkeyrestdict(100, foo = 10) != 118 or
+   regoptkeyrestdict(100, 2, foo = 4) != 106 or
+   regoptkeyrestdict(100, 2, 3, 4) != 116 or
+   regoptkeyrestdict(100, 2, x = 3, y = 4, foo = -9) != 100 or
+   regoptkeyrestdict(100, 2, 5, 9, x = 3, y = 4, foo = -9) != 114
+    print "CALL FAILED WITH REG, OPT, KEYWORD, REST, DICT ARGS"
+    exit()
+    
+def return_nil_test()
+    return
+
+if return_nil_test() != nil
+    print "CALL FAILED ON RETNIL"
+    exit()
+
+if funcall('onearg', 3) != 4
+    print "CALL FAILED ON FUNCALL"
+    exit()
+
+if apply('onearg', [6]) != 7 or apply('twoarg', [7, 8]) != 15
+    print "CALL FAILED ON APPLY"
+    exit()
+
+
+print "CALL COMPLETED WITH SUCCESS"
+

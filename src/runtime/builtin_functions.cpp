@@ -8,9 +8,9 @@
 #include "header.h"
 #include "heap_obj.h"
 #include "obj.h"
-#include "op_overload.h"
 #include "any_utils.h"
 #include "array.h"
+#include "op_overload.h"
 #include "csstring.h"
 #include "symbol.h"
 #include "dict.h"
@@ -116,7 +116,7 @@ int64_t find(const char *s, const char *pattern, Any start, int64_t end)
 
 int64_t find(const char *s, const char *pattern, int64_t start, int64_t end)
 {
-    int s_len = strlen(s);
+    int64_t s_len = strlen(s);
     if (end == std::numeric_limits<int64_t>::max()) {
         end = s_len;
     }
@@ -199,6 +199,19 @@ String tolower(String s) {
         type_error(s);
     }
 }
+
+Any dynamic_onearg();
+
+Any apply(Symbol *function, Array *argarray)
+{
+    PPARMS.clear();
+    for (int64_t i = 0; i < argarray->len(); i++) {
+        PPARMS.append((*argarray)[i]);
+    }
+    return function->func()();
+}
+
+
 /*
 Any is_equal(Any lhs, Any rhs) {
     bool res;
@@ -207,11 +220,6 @@ Any is_equal(Any lhs, Any rhs) {
     }
     else res = lhs == rhs;
     return Any {res};
-}
-
-Any apply(Symbol function, Array *argarray) {
-    return std::invoke(globals::cs_symbol_table.get_function(function),
-                       argarray, empty_dict);
 }
 
 Any sendapply(Obj& obj, Symbol method, Array *argarray) {

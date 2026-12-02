@@ -17,6 +17,9 @@ class Range:
         new_end = max(end, other.end)
         return Span(file, new_start, new_end)
 
+    def to_string():
+        "<Range: " + str(start) + ":" + str(end) + ">"
+
     # returns [[start_line, start_col], [end_line, end_col]]
     # line and col numbers are 1-based
     def to_readable_pos(source_map):

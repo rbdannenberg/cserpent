@@ -144,6 +144,7 @@ ARRAY = Type('array')
 DICT = Type('dict')
 BOOL = Type('bool')
 NIL = Type('nil')
+SYMBOL = Type('symbol')
 
 require "src/backend/primitives.srp"
 
@@ -232,7 +233,8 @@ class CodegenVisitor(ASTVisitor):
         super.init()
         output_folder = _output_folder
         reset()
-        include_list = "#pragma once\n#include <runtime.h>\n"
+        include_list = "#pragma once\n#include <runtime.h>\n" +
+                       "#include <cserpent.h>"
         indentation = "    "
         global_variables = {}
         hoisted_strings = {}
@@ -243,7 +245,8 @@ class CodegenVisitor(ASTVisitor):
 
 
     def reset():
-        class_config_code = []  // code for symbols and other class implementation
+        class_config_code = []  // code for symbols and other class
+                                // implementation
         cpp_top_of_file = []  // place to insert declarations for file
         cpp_lines = [cpp_top_of_file]  // strings to be flattened
         header_lines = []  // strings to be flattened
@@ -362,7 +365,9 @@ class CodegenVisitor(ASTVisitor):
 
 
     def visitLiteral(literal):
-        display "visitLiteral", literal.value, type(literal.value), isstring(literal.value), literal.value_type, type(literal.value_type)
+        display "visitLiteral", literal.value, type(literal.value),
+        display     isstring(literal.value), literal.value_type,
+        display     type(literal.value_type)
         if literal.value_type == 'string':
             var text = literal.value
             var typ = Type('string', text)
@@ -373,8 +378,11 @@ class CodegenVisitor(ASTVisitor):
                 global_variables[var_name] = typ
             return Value(typ, hoisted_strings[text])
         elif literal.value_type == 'symbol':
-            print "ERROR: need to implement literal symbols"
-            exit()
+            literal.value = "cssym_" + literal.value;
+            typ = SYMBOL
+            // cssym_<id> should be declared in global_vars.{h,cpp}, and
+            // initialized to intern("<id>").
+
             // return "Symbol {\"" + subseq(str(literal.value), 1, -1) + "\"}"
             // in global_vars.{h,cpp}, make globals to hold pointer to symbols
             // When global vars are initiated, if there is already a symbol
@@ -573,14 +581,15 @@ class CodegenVisitor(ASTVisitor):
                 display      repr(optionals[i * 3])
                 code_str = code_str + value.to_type(Type(optionals[i * 3]))
         // sig[3] is restparam
-        if sig and sig[3] and len(arg_list) > n_reqs + n_opts
-            var n_rest = len(arg_list) - (n_reqs + n_opts)
+        var arg_list_len = len(arg_list.args)
+        if sig and sig[3] and arg_list_len > n_reqs + n_opts
+            var n_rest = arg_list_len - (n_reqs + n_opts)
             var temp = allocate_temp(ARRAY)
             add_to_code("LSET(SL_" + temp + ", Any{new Array(" + str(n_rest) +
                        ", nil)});")
-            for i = n_reqs + n_opts to len(arg_list):
+            for i = n_reqs + n_opts to arg_list_len:
                 add_to_code("L." + temp + "->set(" + str(i) + ", " +
-                           arg_list[i].accept(this).cpp_to_any() + ");")
+                           arg_list.args[i].accept(this).cpp_to_any() + ");")
             if need_comma:
                 code_str = code_str + ", "
             need_comma = true
@@ -588,14 +597,16 @@ class CodegenVisitor(ASTVisitor):
 
 
         ## THIS KWORD HANDLING IS NOT COMPLETE
-        if arg_list.dispatch == 'dynamic' or len(kwargs.keys()) > 0:
-            if len(kwargs.keys()) == 0:
+        var kwargs_keys = kwargs.keys()
+        if arg_list.dispatch == 'dynamic' or len(kwargs_keys) > 0:
+            if len(kwargs_keys) == 0:
                 code_str = code_str + ", empty_dict"
             else:
                 code_str = code_str + ", Dict {"
-                for i = 0 to len(kwargs.keys()):
-                    key = kwargs.keys()[i]
-                    code_str = code_str + "{" + key.accept(this).cpp + ", " +
+                for i = 0 to len(kwargs_keys):
+                    key = kwargs_keys[i]
+                    display "argumentList", key
+                    code_str = code_str + "{" + str(key) + ", " +
                                kwargs[key].accept(this).cpp + "}"
                     if i < len(kwargs) - 1:
                         code_str = code_str + ", "
@@ -624,14 +635,17 @@ class CodegenVisitor(ASTVisitor):
                     if arg.value == "\"\\n\"" and i == len(args) - 1:
                         code_str = code_str + "std::endl"
                     else:
-                        display "$$$print", repr(arg.value), repr(arg.value_type)
+                        display "$$$print", repr(arg.value),
+                        display     repr(arg.value_type)
                         code_str = code_str + arg.value
                 else:
                     code_str = code_str + "(" + args[i].accept(this).cpp + ")"
         elif fcall.name == "exit":
             code_str = "exit(0)"
         elif fcall.name == "funcall":
-            code_str = "apply(" + fcall.parameters.args[0].accept(this)
+            var param0 = fcall.parameters.args[0].accept(this)
+            display "funcall in visitFunctionCall", param0
+            code_str = "apply(" + param0.cpp
             code_str = code_str + ", *(new Array {"
             for i = 1 to len(args):
                 code_str = code_str + args[i].accept(this).cpp
@@ -664,6 +678,15 @@ class CodegenVisitor(ASTVisitor):
                param.typ.typ != 'any':
                 return false
             return Value(INT, "len(" + param.cpp + ")")
+        elif fcall.name == "apply":
+            code_str = "apply(" +
+                       fcall.parameters.args[0].accept(this).cpp +
+                       ", *(new Array {"
+            for i = 1 to len(args):
+                code_str = code_str + args[i].accept(this).cpp
+                if i < len(args) - 1
+                    code_str = code_str + ", "
+            code_str = code_str + "}))"
         else:
             var sig = function_signatures.get(fcall.name, nil)
             if not sig:
@@ -797,7 +820,8 @@ class CodegenVisitor(ASTVisitor):
 
 
     def visitDeclarationNAssignment(d_and_a):
-        display "visitDeclAssign", d_and_a.identifier.name, d_and_a.declared_type
+        display "visitDeclAssign", d_and_a.identifier.name,
+        display     d_and_a.declared_type
         var name = d_and_a.identifier.name
         var code_line
         if in_function:
@@ -827,8 +851,16 @@ class CodegenVisitor(ASTVisitor):
 
 
     def visitReturnStatement(return_statement):
-        add_to_code("CS_FUNCTION_EXIT(" +
-                   return_statement.expression.accept(this).cpp + ");")
+        var retval = return_statement.expression.accept(this)
+        if retval.type != return_type():
+            if return_type() == "var":
+                retval = "as_" + str(retval.type) + "(" + retval.cpp + ")"
+            else:
+                retval = "(" + str(retval.type) ") (" + retval.cpp + "))"
+        else:
+            retval == retval.cpp
+        add_to_code("CS_FUNCTION_EXIT(" + retval + ");")
+                   
         if code_indent_level == 1:
             last_statement_is_return = true
         // otherwise, we're returning from inside a block and we cannot assume
@@ -868,7 +900,7 @@ class CodegenVisitor(ASTVisitor):
 
 
     def visitForRange(stmt):
-        display "visitForRange", stmt.start, stmt.identifier
+        // display "visitForRange", stmt.start, stmt.identifier
         if not function_locals.has_key(stmt.identifier):
             function_locals[stmt.identifier] = INT
         var code_line = "for (csl_" + stmt.identifier + " = " +
@@ -881,8 +913,9 @@ class CodegenVisitor(ASTVisitor):
 
 
     def visitForEach(stmt):
-        var code_line = "for (auto " + stmt.identifier.name + " : " + 
-                        stmt.iterable.accept(this) + ")"
+        display "visitForEach", stmt, stmt.identifier
+        var code_line = "for (auto " + stmt.identifier + " : " + 
+                        stmt.iter.accept(this).cpp + ")"
         add_to_code(code_line)
         stmt.block.accept(this)
 
@@ -915,9 +948,9 @@ class CodegenVisitor(ASTVisitor):
             is_init_function = true
         else:
             code_line = function.name + "("
-            c_type = Type(sig[5]).c_type()
+            c_type = Type(function.return_type()).c_type()
         function_signatures[function.name] = sig
-        var requireds = sig[0] or []  # requireds
+        var requireds = function.required_parms() or []  # requireds
         var n_reqs = idiv(len(requireds), 2)
         display "visitFunction", sig, requireds, n_reqs
         var need_comma = false
@@ -934,17 +967,29 @@ class CodegenVisitor(ASTVisitor):
             function_locals[pname] = ptype
             // if ptype.on_heap():
             //     ptr_type_params.append(pname)
-        if sig[3]:
+        if function.rest_parms():
             if need_comma:
                 code_line = code_line + ", "
-            code_line = code_line + "ArrayPtr csl_" + sig[3]
+            code_line = code_line + "Array_ptr csl_" + sig[3]
             need_comma = true
-        if sig[2] or sig[4]:
+        if function.dict_parm():
             if need_comma:
                 code_line = code_line + ", "
-            code_line = code_line + "DictPtr csl_" + sig[3]
+            code_line = code_line + "Dict_ptr csl_Kwp"
             need_comma = true
-        var optionals = sig[1] or []  # optionals
+
+        var keywords = function.keyword_parms() or []  # keyword parameters
+        var n_opts = idiv(len(keywords), 3)
+        for i = 0 to len(keywords) by 3:
+            if need_comma:
+                code_line = code_line + ", "
+            need_comma = true
+            var otype = Type(keywords[i])
+            var oname = keywords[i + 1]
+            code_line = code_line + otype.c_type() + "csl_" + oname
+            function_locals[oname] = otype
+
+        var optionals = function.optional_parms() or []  # optionals
         var n_opts = idiv(len(optionals), 3)
         for i = 0 to len(optionals) by 3:
             if need_comma:
@@ -1021,7 +1066,8 @@ class CodegenVisitor(ASTVisitor):
             for i = 0 to len(requireds) by 2:
                 var rtype = requireds[i]  // now instance of Type
                 var rname = requireds[i + 1]
-                display "In req loop", i, n_reqs, rtype, rname, rtype.not_on_heap()
+                display "In req loop", i, n_reqs, rtype, rname,
+                display     rtype.not_on_heap()
                 if need_comma:
                     call = call + ", "
                 need_comma = true
@@ -1063,9 +1109,10 @@ class CodegenVisitor(ASTVisitor):
                 var local_var
                 display "optional actual loop", otype, oname, odefault
                 function_locals[oname] = otype
+                add_to_code("constexpr int SL_" + oname + " = " + str(i) + ";"
                 if otype.on_heap():
-                    add_to_code("LSET(SL_" + oname + " = (PPARMS.len() > " +
-                               argi + " ? " + arg + " : " + oexpr + ");")
+                    add_to_code("LSET(SL_" + oname + ", (PPARMS.len() > " +
+                               argi + " ? " + arg + " : " + oexpr + "));")
                     local_var = "L." + oname
                 else:
                     arg = otype.coerce_any(arg)
