@@ -406,6 +406,13 @@ std::ostream& operator<<(std::ostream& os, Any a) {
         os << to_int(a);
     } else if (is_real(a)) {
         os << to_real(a);
+    } else if (is_symbol(a)) {
+        os << "<Symbol " << std::hex << (void *) to_symbol(a);
+        os.flush();
+        String name = to_symbol(a)->name();
+        os << " -> " << std::hex << name.integer << " ";
+        os.flush();
+        os << "'" << get_c_str(to_symbol(a)->name()) << "' >";
     } else {
         os << "<unknown Any>";
     }

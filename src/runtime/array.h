@@ -53,7 +53,7 @@ int64_t len(Array *x);
 
 bool is_equal(Array *lhs, Array *rhs);
 
-inline Array empty_array {};
+extern Array_ptr empty_array;
 
 /*
 struct Array_ptr {

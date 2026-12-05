@@ -62,7 +62,7 @@ def parse_arg_list_entry(ctx):
         if assign_op:
             ctx.get_token()  // skip the "="
             value = parse_expression(ctx)
-            return [1, [key, value]] if value else nil
+            return [1, [key.content, value]] if value else nil
         ctx.unget_token(key) // key is part of an positional actual parameter
     value = parse_expression(ctx)
     return [0, value] if value else nil

@@ -208,7 +208,7 @@ Any apply(Symbol *function, Array *argarray)
     for (int64_t i = 0; i < argarray->len(); i++) {
         PPARMS.append((*argarray)[i]);
     }
-    return function->func()();
+    return (function->func())();
 }
 
 

@@ -17,3 +17,4 @@
 #include <iostream>
 #include "symbol.h"
 #include "dict.h"
+#include "symbol_table.h"

@@ -1,15 +1,17 @@
 #include <cserpent.h>
-#include <runtime.h>
 #include "call.h"
 #include "global_vars.h"
 #include "symbol_table.h"
+
+
+
 
 Any noarg()
 {
     struct Frame : public Cs_frame {
     } L;
     CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT(Any(5LL));
+    CS_FUNCTION_EXIT(Any{5LL});
 }
 
 Any dynamic_noarg()
@@ -18,17 +20,19 @@ Any dynamic_noarg()
     } L;
     CS_FUNCTION_ENTRY(0);
     assert(PPARMS.len() == 0);
-    std::cout << (void *) &KPARMS << std::endl;
     assert(KPARMS.num_keys() == 0);
     CS_FUNCTION_EXIT(noarg());
 }
 
-Any onearg(Any csl_arg)
+Any onearg(Any arg)
 {
     struct Frame : public Cs_frame {
+        Any temp_any_0;
     } L;
-    CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT((csl_arg) + (1LL));
+    constexpr int SL_temp_any_0 = 0;
+    CS_FUNCTION_ENTRY(1);
+    LSET(SL_temp_any_0, (arg) + (1LL));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_onearg()
@@ -44,15 +48,15 @@ Any dynamic_onearg()
     CS_FUNCTION_EXIT(onearg(L.arg));
 }
 
-Any twoarg(Any csl_arg1, Any csl_arg2)
+Any twoarg(Any arg1, Any arg2)
 {
     struct Frame : public Cs_frame {
-        Any temp0;
+        Any temp_any_0;
     } L;
-    constexpr int SL_temp0 = 0;
+    constexpr int SL_temp_any_0 = 0;
     CS_FUNCTION_ENTRY(1);
-    LSET(SL_temp0, (csl_arg1) + (csl_arg2));
-    CS_FUNCTION_EXIT(L.temp0);
+    LSET(SL_temp_any_0, (arg1) + (arg2));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_twoarg()
@@ -66,17 +70,20 @@ Any dynamic_twoarg()
     CS_FUNCTION_ENTRY(2);
     assert(PPARMS.len() == 2);
     assert(KPARMS.num_keys() == 0);
-    LSET(SL_arg1, PPARMS[0])
+    LSET(SL_arg1, PPARMS[0]);
     LSET(SL_arg2, PPARMS[1]);
     CS_FUNCTION_EXIT(twoarg(L.arg1, L.arg2));
 }
 
-Any opt(Any csl_foo)
+Any opt(Any foo)
 {
     struct Frame : public Cs_frame {
+        Any temp_any_0;
     } L;
-    CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT((csl_foo) + (3LL));
+    constexpr int SL_temp_any_0 = 0;
+    CS_FUNCTION_ENTRY(1);
+    LSET(SL_temp_any_0, (foo) + (3LL));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_opt()
@@ -92,12 +99,15 @@ Any dynamic_opt()
     CS_FUNCTION_EXIT(opt(L.foo));
 }
 
-Any regopt(Any csl_reg, Any csl_bar)
+Any regopt(Any reg, Any bar)
 {
     struct Frame : public Cs_frame {
+        Any temp_any_0;
     } L;
-    CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT((csl_reg) + (csl_bar));
+    constexpr int SL_temp_any_0 = 0;
+    CS_FUNCTION_ENTRY(1);
+    LSET(SL_temp_any_0, (reg) + (bar));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_regopt()
@@ -109,19 +119,23 @@ Any dynamic_regopt()
     constexpr int SL_reg = 0;
     constexpr int SL_bar = 1;
     CS_FUNCTION_ENTRY(2);
-    assert(PPARMS.len() <= 1);
+    assert(PPARMS.len() >= 1);
+    assert(PPARMS.len() <= 2);
     assert(KPARMS.num_keys() == 0);
     LSET(SL_reg, PPARMS[0]);
     LSET(SL_bar, (PPARMS.len() > 1 ? PPARMS[1] : Any{5LL}));
     CS_FUNCTION_EXIT(regopt(L.reg, L.bar));
 }
 
-Any keywd(Any csl_xyz)
+Any keywd(Any xyz)
 {
     struct Frame : public Cs_frame {
+        Any temp_any_0;
     } L;
-    CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT((csl_xyz) + (6LL));
+    constexpr int SL_temp_any_0 = 0;
+    CS_FUNCTION_ENTRY(1);
+    LSET(SL_temp_any_0, (xyz) + (6LL));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_keywd()
@@ -132,22 +146,19 @@ Any dynamic_keywd()
     constexpr int SL_xyz = 0;
     CS_FUNCTION_ENTRY(1);
     assert(PPARMS.len() == 0);
-    LSET(SL_xyz, KPARMS.get_rem(Any{cssym_xyz}, Any{3LL}));
+    LSET(SL_xyz, KPARMS.get_rem(Any{css_xyz}, Any{3LL}));
     CS_FUNCTION_EXIT(keywd(L.xyz));
 }
 
-Any regkey(Any csl_reg, Any csl_xyz)
+Any regkey(Any reg, Any xyz)
 {
     struct Frame : public Cs_frame {
-        Any reg;
-        Any xyz;
+        Any temp_any_0;
     } L;
-    constexpr int SL_reg = 0;
-    constexpr int SL_xyz = 1;
-    CS_FUNCTION_ENTRY(2);
-    LSET(SL_reg, csl_reg);
-    LSET(SL_xyz, csl_xyz);
-    CS_FUNCTION_EXIT((L.reg) + (L.xyz));
+    constexpr int SL_temp_any_0 = 0;
+    CS_FUNCTION_ENTRY(1);
+    LSET(SL_temp_any_0, (reg) + (xyz));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_regkey()
@@ -161,16 +172,19 @@ Any dynamic_regkey()
     CS_FUNCTION_ENTRY(2);
     assert(PPARMS.len() == 1);
     LSET(SL_reg, PPARMS[0]);
-    LSET(SL_xyz, KPARMS.get_rem(Any{cssym_xyz}, Any{9LL}));
+    LSET(SL_xyz, KPARMS.get_rem(Any{css_xyz}, Any{9LL}));
     CS_FUNCTION_EXIT(regkey(L.reg, L.xyz));
 }
 
-Any optkey(Any csl_opt, Any csl_foo)
+Any optkey(Any opt, Any foo)
 {
     struct Frame : public Cs_frame {
+        Any temp_any_0;
     } L;
-    CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT((csl_opt) + (csl_foo));
+    constexpr int SL_temp_any_0 = 0;
+    CS_FUNCTION_ENTRY(1);
+    LSET(SL_temp_any_0, (opt) + (foo));
+    CS_FUNCTION_EXIT(L.temp_any_0);
 }
 
 Any dynamic_optkey()
@@ -184,25 +198,22 @@ Any dynamic_optkey()
     CS_FUNCTION_ENTRY(2);
     assert(PPARMS.len() <= 1);
     LSET(SL_opt, (PPARMS.len() > 0 ? PPARMS[0] : Any{8LL}));
-    LSET(SL_foo, KPARMS.get_rem(Any{cssym_foo}, Any{7LL}));
+    LSET(SL_foo, KPARMS.get_rem(Any{css_foo}, Any{7LL}));
     CS_FUNCTION_EXIT(optkey(L.opt, L.foo));
 }
 
-Any regoptkey(Any csl_v, Any csl_opt, Any csl_foo)
+Any regoptkey(Any v, Any opt, Any foo)
 {
     struct Frame : public Cs_frame {
-        Any v;
-        Any opt;
-        Any foo;
+        Any temp_any_0;
+        Any temp_any_1;
     } L;
-    constexpr int SL_v = 0;
-    constexpr int SL_opt = 1;
-    constexpr int SL_foo = 2;
-    CS_FUNCTION_ENTRY(3);
-    LSET(SL_v, csl_v);
-    LSET(SL_opt, csl_opt);
-    LSET(SL_foo, csl_foo);
-    CS_FUNCTION_EXIT(((L.v) + (L.opt)) + (L.foo));
+    constexpr int SL_temp_any_0 = 0;
+    constexpr int SL_temp_any_1 = 1;
+    CS_FUNCTION_ENTRY(2);
+    LSET(SL_temp_any_0, (v) + (opt));
+    LSET(SL_temp_any_1, (L.temp_any_0) + (foo));
+    CS_FUNCTION_EXIT(L.temp_any_1);
 }
 
 Any dynamic_regoptkey()
@@ -220,27 +231,34 @@ Any dynamic_regoptkey()
     assert(PPARMS.len() <= 2);
     LSET(SL_v, PPARMS[0]);
     LSET(SL_opt, (PPARMS.len() > 1 ? PPARMS[1] : Any{8LL}));
-    LSET(SL_foo, KPARMS.get_rem(Any{cssym_foo}, Any{7LL}));
+    LSET(SL_foo, KPARMS.get_rem(Any{css_foo}, Any{7LL}));
     CS_FUNCTION_EXIT(regoptkey(L.v, L.opt, L.foo));
 }
 
-
-Any regoptkeyrest(Any csl_v, Any csl_opt, Any csl_foo, Array_ptr csl_r)
+Any regoptkeyrest(Any v, Any opt, Any foo, Array_ptr r)
 {
     struct Frame : public Cs_frame {
         Any sum;
+        Any temp_any_0;
+        Any temp_any_1;
+        Any temp_any_2;
     } L;
     constexpr int SL_sum = 0;
-    CS_FUNCTION_ENTRY(1);
+    constexpr int SL_temp_any_0 = 1;
+    constexpr int SL_temp_any_1 = 2;
+    constexpr int SL_temp_any_2 = 3;
+    CS_FUNCTION_ENTRY(4);
     LSET(SL_sum, Any{0LL});
-    int64_t r_len = csl_r->len();
-    for (int64_t i = 0; i < r_len; i++) {
-        Any y{(*csl_r)[i]};
+    int64_t y_end = r->len();
+    for (int64_t y_idx = 0; y_idx < y_end; y_idx++) {
+        Any y{(*r)[y_idx]};
         LSET(SL_sum, (L.sum) + (y));
     }
-    CS_FUNCTION_EXIT((csl_v) + (csl_opt) + (csl_foo) + (L.sum));
+    LSET(SL_temp_any_0, (v) + (opt));
+    LSET(SL_temp_any_1, (L.temp_any_0) + (foo));
+    LSET(SL_temp_any_2, (L.temp_any_1) + (L.sum));
+    CS_FUNCTION_EXIT(L.temp_any_2);
 }
-
 
 Any dynamic_regoptkeyrest()
 {
@@ -256,35 +274,38 @@ Any dynamic_regoptkeyrest()
     constexpr int SL_r = 3;
     CS_FUNCTION_ENTRY(4);
     assert(PPARMS.len() >= 1);
-    assert(PPARMS.len() <= 2);
     LSET(SL_v, PPARMS[0]);
     LSET(SL_opt, (PPARMS.len() > 1 ? PPARMS[1] : Any{8LL}));
-    LSET(SL_foo, KPARMS.get_rem(Any{cssym_foo}, Any{7LL}));
-    LSET(SL_r, Any{subseq(&PPARMS, 1)});
+    LSET(SL_foo, KPARMS.get_rem(Any{css_foo}, Any{7LL}));
+    LSET(SL_r, Any{subseq(&PPARMS, 2)});
     CS_FUNCTION_EXIT(regoptkeyrest(L.v, L.opt, L.foo, to_array(L.r)));
 }
 
-
-Any regoptkeydict(Any csl_v, Any csl_opt, Any csl_foo, Dict_ptr csl_d)
+Any regoptkeydict(Any v, Any opt, Any foo, Dict_ptr d)
 {
     struct Frame : public Cs_frame {
         Any sum;
-        Any keys;
+        Any temp_any_0;
+        Any temp_any_1;
+        Any temp_any_2;
     } L;
     constexpr int SL_sum = 0;
-    constexpr int SL_keys = 1;
-    CS_FUNCTION_ENTRY(2);
+    constexpr int SL_temp_any_0 = 1;
+    constexpr int SL_temp_any_1 = 2;
+    constexpr int SL_temp_any_2 = 3;
+    CS_FUNCTION_ENTRY(4);
     LSET(SL_sum, Any{0LL});
-    LSET(SL_keys, Any{csl_d->get_keys()});
-    Array_ptr keys_as_array = as_array(L.keys);
-    int64_t keys_len = keys_as_array->len();
-    for (int64_t i = 0; i < keys_len; i++) {
-        Any k{csl_d->lookup(L.keys[i])};
-        LSET(SL_sum, (L.sum) + (k));
+    LSET(SL_temp_any_0, d->get_keys());
+    int64_t k_end = L.temp_any_0->len();
+    for (int64_t k_idx = 0; k_idx < k_end; k_idx++) {
+        Any k{(*L.temp_any_0)[k_idx]};
+        LSET(SL_sum, (L.sum) + (d[k]));
     }
-    CS_FUNCTION_EXIT((csl_v) + (csl_opt) + (csl_foo) + (L.sum));
+    LSET(SL_temp_any_0, (v) + (opt));
+    LSET(SL_temp_any_1, (L.temp_any_0) + (foo));
+    LSET(SL_temp_any_2, (L.temp_any_1) + (L.sum));
+    CS_FUNCTION_EXIT(L.temp_any_2);
 }
-
 
 Any dynamic_regoptkeydict()
 {
@@ -303,36 +324,40 @@ Any dynamic_regoptkeydict()
     assert(PPARMS.len() <= 2);
     LSET(SL_v, PPARMS[0]);
     LSET(SL_opt, (PPARMS.len() > 1 ? PPARMS[1] : Any{8LL}));
-    LSET(SL_foo, KPARMS.get_rem(Any{cssym_foo}, Any{7LL}));
+    LSET(SL_foo, KPARMS.get_rem(Any{css_foo}, Any{7LL}));
     LSET(SL_d, Any{KPARMS.copy()});
     CS_FUNCTION_EXIT(regoptkeydict(L.v, L.opt, L.foo, to_dict(L.d)));
 }
 
-
-Any regoptkeyrestdict(Any csl_v, Any csl_opt, Any csl_foo,
-                      Array_ptr csl_r, Dict_ptr csl_d)
+Any regoptkeyrestdict(Any v, Any opt, Any foo, Array_ptr r, Dict_ptr d)
 {
     struct Frame : public Cs_frame {
         Any sum;
-        Any keys;
+        Any temp_any_0;
+        Any temp_any_1;
+        Any temp_any_2;
     } L;
     constexpr int SL_sum = 0;
-    constexpr int SL_keys = 1;
-    CS_FUNCTION_ENTRY(2);
+    constexpr int SL_temp_any_0 = 1;
+    constexpr int SL_temp_any_1 = 2;
+    constexpr int SL_temp_any_2 = 3;
+    CS_FUNCTION_ENTRY(4);
     LSET(SL_sum, Any{0LL});
-    LSET(SL_keys, Any{csl_d->get_keys()});
-    int64_t r_len = csl_r->len();
-    for (int64_t i = 0; i < r_len; i++) {
-        Any y{(*csl_r)[i]};
+    int64_t y_end = r->len();
+    for (int64_t y_idx = 0; y_idx < y_end; y_idx++) {
+        Any y{(*r)[y_idx]};
         LSET(SL_sum, (L.sum) + (y));
     }
-    Array_ptr keys_as_array = as_array(L.keys);
-    int64_t keys_len = keys_as_array->len();
-    for (int64_t i = 0; i < keys_len; i++) {
-        Any k{csl_d->lookup(L.keys[i])};
-        LSET(SL_sum, (L.sum) + (k));
+    LSET(SL_temp_any_0, d->get_keys());
+    int64_t k_end = L.temp_any_0->len();
+    for (int64_t k_idx = 0; k_idx < k_end; k_idx++) {
+        Any k{(*L.temp_any_0)[k_idx]};
+        LSET(SL_sum, (L.sum) + (d[k]));
     }
-    CS_FUNCTION_EXIT((csl_v) + (csl_opt) + (csl_foo) + (L.sum));
+    LSET(SL_temp_any_0, (v) + (opt));
+    LSET(SL_temp_any_1, (L.temp_any_0) + (foo));
+    LSET(SL_temp_any_2, (L.temp_any_1) + (L.sum));
+    CS_FUNCTION_EXIT(L.temp_any_2);
 }
 
 
@@ -352,11 +377,10 @@ Any dynamic_regoptkeyrestdict()
     constexpr int SL_d = 4;
     CS_FUNCTION_ENTRY(5);
     assert(PPARMS.len() >= 1);
-    assert(PPARMS.len() <= 2);
     LSET(SL_v, PPARMS[0]);
     LSET(SL_opt, (PPARMS.len() > 1 ? PPARMS[1] : Any{8LL}));
-    LSET(SL_foo, KPARMS.get_rem(Any{cssym_foo}, Any{7LL}));
-    LSET(SL_r, Any{subseq(&PPARMS, 1)});
+    LSET(SL_foo, KPARMS.get_rem(Any{css_foo}, Any{7LL}));
+    LSET(SL_r, Any{subseq(&PPARMS, 2)});
     LSET(SL_d, Any{KPARMS.copy()});
     CS_FUNCTION_EXIT(regoptkeyrestdict(L.v, L.opt, L.foo,
                                        to_array(L.r), to_dict(L.d)));
@@ -368,7 +392,7 @@ Any return_nil_test()
     struct Frame : public Cs_frame {
     } L;
     CS_FUNCTION_ENTRY(0);
-    CS_FUNCTION_EXIT(nil);
+    CS_FUNCTION_EXIT(Any{nil});
 }
 
 Any dynamic_return_nil_test()
@@ -377,6 +401,7 @@ Any dynamic_return_nil_test()
     } L;
     CS_FUNCTION_ENTRY(0);
     assert(PPARMS.len() == 0);
+    assert(KPARMS.num_keys() == 0);
     CS_FUNCTION_EXIT(return_nil_test());
 }
 
@@ -642,18 +667,18 @@ int call_main()
     LSET(SL_temp37, regoptkeydict(Any{100LL}, Any{2LL}, Any{4LL},
                                   to_dict(L.temp36)));
     LSET(SL_temp38, Any{new Dict()});
-    to_dict(L.temp38)->insert(Any{cssym_x}, Any{3LL});
-    to_dict(L.temp38)->insert(Any{cssym_y}, Any{4LL});
+    to_dict(L.temp38)->insert(Any{css_x}, Any{3LL});
+    to_dict(L.temp38)->insert(Any{css_y}, Any{4LL});
     LSET(SL_temp39, regoptkeydict(Any{100LL}, Any{2LL}, Any{7LL},
                                   to_dict(L.temp38)));
     LSET(SL_temp40, Any{new Dict()});
-    to_dict(L.temp40)->insert(Any{cssym_x}, Any{3LL});
-    to_dict(L.temp40)->insert(Any{cssym_y}, Any{4LL});
+    to_dict(L.temp40)->insert(Any{css_x}, Any{3LL});
+    to_dict(L.temp40)->insert(Any{css_y}, Any{4LL});
     LSET(SL_temp41, regoptkeydict(Any{100LL}, Any{2LL}, Any{4LL},
                                   to_dict(L.temp40)));
     LSET(SL_temp42, Any{new Dict()});
-    to_dict(L.temp42)->insert(Any{cssym_x}, Any{3LL});
-    to_dict(L.temp42)->insert(Any{cssym_y}, Any{4LL});
+    to_dict(L.temp42)->insert(Any{css_x}, Any{3LL});
+    to_dict(L.temp42)->insert(Any{css_y}, Any{4LL});
     LSET(SL_temp43, regoptkeydict(Any{100LL}, Any{2LL}, Any{-9LL},
                                   to_dict(L.temp42)));
     if (((L.temp31) != (115LL)) || ((L.temp33) != (112LL)) ||
@@ -687,16 +712,16 @@ int call_main()
                                       to_array(L.temp56), to_dict(L.temp57)));
     LSET(SL_temp59, Any{new Array(0, nil)});
     LSET(SL_temp60, Any{new Dict()});
-    to_dict(L.temp60)->insert(Any{cssym_x}, Any{3LL});
-    to_dict(L.temp60)->insert(Any{cssym_y}, Any{4LL});
+    to_dict(L.temp60)->insert(Any{css_x}, Any{3LL});
+    to_dict(L.temp60)->insert(Any{css_y}, Any{4LL});
     LSET(SL_temp61, regoptkeyrestdict(Any{100LL}, Any{2LL}, Any{-9LL},
                                       to_array(L.temp59), to_dict(L.temp60)));
     LSET(SL_temp62, Any{new Array(2, nil)});
     to_array(L.temp62)->set(0, Any{5LL});
     to_array(L.temp62)->set(1, Any{9LL});
     LSET(SL_temp63, Any{new Dict()});
-    to_dict(L.temp63)->insert(Any{cssym_x}, Any{3LL});
-    to_dict(L.temp63)->insert(Any{cssym_y}, Any{4LL});
+    to_dict(L.temp63)->insert(Any{css_x}, Any{3LL});
+    to_dict(L.temp63)->insert(Any{css_y}, Any{4LL});
     LSET(SL_temp64, regoptkeyrestdict(Any{100LL}, Any{2LL}, Any{-9LL},
                                       to_array(L.temp62), to_dict(L.temp63)));
     if (((L.temp46) != (115LL)) || ((L.temp49) != (112LL)) ||
@@ -716,18 +741,18 @@ int call_main()
     }
     LSET(SL_temp66, Any{new Array(1, nil)});
     to_array(L.temp66)->set(0, Any{3LL});
-    LSET(SL_temp67, (apply(cssym_onearg, to_array(L.temp66))));
+    LSET(SL_temp67, (apply(css_onearg, to_array(L.temp66))));
     if ((L.temp67) != (4LL)) {
         std::cout << "CALL FAILED ON FUNCALL" << std::endl;
         exit(0);
     }
     LSET(SL_temp68, Any{new Array(1, nil)});
     to_array(L.temp68)->set(0, 6LL);
-    LSET(SL_temp69, apply(cssym_onearg, to_array(L.temp68)));
+    LSET(SL_temp69, apply(css_onearg, to_array(L.temp68)));
     LSET(SL_temp70, Any{new Array(2, nil)});
     to_array(L.temp70)->set(0, 7LL);
     to_array(L.temp70)->set(1, 8LL);
-    LSET(SL_temp71, apply(cssym_twoarg, to_array(L.temp70)));
+    LSET(SL_temp71, apply(css_twoarg, to_array(L.temp70)));
     if (((L.temp69) != (7LL)) || ((L.temp71) != (15LL))) {
         std::cout << "CALL FAILED ON APPLY" << std::endl;
         exit(0);

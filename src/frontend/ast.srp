@@ -64,9 +64,12 @@ class Identifier(Expression):
         name = name_
 
 
+    def cpp_for_parameter():
+        name
+
     # get c++ code for local of type ltype
     def cpp_for_local(ltype):
-        ("L." if ltype.on_heap() else "csl_") + name
+        ("L." if ltype.on_heap() else "") + name
 
     def cpp_for_global():
         "csg_" + name
@@ -86,6 +89,10 @@ class BinOp(Expression):
     var left # : Expression
     var op  # : string (one of +, -, *, /, %, &, |, ^, <<, >>, **)
     var right # : Expression
+    var top_of_assignment  # true if expression is going to be assigned
+        # to a protected-from-gc variable. I.e., this is a top-level
+        # expression in an assignment statement
+
     def init(left_, op_, right_):
         super.init()
         left = left_
@@ -136,6 +143,7 @@ class ArgumentList:
     var args # : Array [Expression]
     var kwargs # : Dictionary[Identifier, Expression]
     var dispatch
+
     def init(args_, kwargs_):
         args = args_
         kwargs = kwargs_
@@ -149,6 +157,8 @@ class ArgumentList:
 class FunctionCall(Expression):
     var name # : string
     var parameters # : ArgumentList
+    var top_of_assignment
+
     def init(name_, parameters_):
         super.init()
         name = name_
@@ -177,6 +187,8 @@ class MethodCall(Expression):
     var object # : Expression
     var method_name # : Identifier
     var parameters # : ArgumentList
+    var top_of_assignment
+
     def init(object_, method_name_, parameters_):
         super.init()
         object = object_
@@ -249,11 +261,14 @@ class Assignment(Statement):
 
 class StandaloneExpression(Statement):
     var expression # : Expression
+
     def init(expression_):
         super.init()
         expression = expression_
 
     def accept(visitor):
+        // standalone, so we do not need to protect result if any:
+        expression.top_of_assignment = true
         visitor.visitStandaloneExpression(this)
 
 
@@ -307,6 +322,7 @@ class DeclarationNAssignment(Statement):
 
 class ReturnStatement(Statement):
     var expression # : Expression
+
     def init(expression_):
         super.init()
         expression = expression_
@@ -404,6 +420,13 @@ class ForEach(ControlFlow):
 
 
 
+SIG_REQUIRED = 0
+SIG_OPTIONAL = 1
+SIG_KEYWORD = 2
+SIG_REST = 3
+SIG_DICT = 4
+SIG_RETURN = 5
+
 class Function:
     var name # : string
     var signature  # [required, optional, keyword, restparam, dictparam, ftype]
@@ -424,22 +447,22 @@ class Function:
         visitor.visitFunction(this)
 
     def return_type():
-        signature[5]
+        signature[SIG_RETURN]
 
     def required_parms():
-        signatures[0]
+        signature[SIG_REQUIRED]
 
     def optional_parms():
-        signatures[1]
+        signature[SIG_OPTIONAL]
 
     def keyword_parms():
-        signatures[2]
+        signature[SIG_KEYWORD]
 
     def rest_parms():
-        signatures[3]
+        signature[SIG_REST]
 
     def dict_parm():
-        signatures[4]
+        signature[SIG_DICT]
 
 
 class Class:

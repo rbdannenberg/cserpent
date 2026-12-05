@@ -14,6 +14,9 @@
 #include "runtime.h"
 #include <cstring>
 
+
+Array_ptr empty_array = NULL;
+
 static std::vector<Any> *to_vector(Array *x) {
     return (std::vector<Any> *) x->slots;
 }
@@ -305,7 +308,6 @@ Array_ptr operator+(Array &lhs, Array &rhs) {
 
 bool operator==(Array &lhs, Array &rhs) {
     if (&lhs == &rhs) return true; // Same pointer
-    if (&lhs || &rhs) return false;
     if (lhs.len() != rhs.len()) return false;
 
     for (int64_t i = 0; i < lhs.len(); ++i) {
@@ -320,3 +322,4 @@ bool operator==(Array &lhs, Array &rhs) {
 Array_ptr array(int64_t size) {
     return Array_ptr{new Array(size, nil)};
 }
+

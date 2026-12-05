@@ -42,6 +42,8 @@ void runtime_init()
     // by GC and and cannot match "real" strings because of missing EOS
     DICT_EMPTY.integer = SHORT_TAG + 0x010101010101;
     DICT_DELETED.integer = SHORT_TAG + 0x020202020202;
+    empty_dict = new Dict();
+    empty_array = new Array();
 
     pparms = new Array();
     kparms = new Dict();
@@ -61,7 +63,7 @@ void runtime_init()
     css_get_inst_any_slots = new Symbol("get_inst_any_slots");
     css_get_member_table = new Symbol("get_member_table");
     gc_stack_top = NULL;
-    gc_enabled = true;
+    // gc_enabled = true;
 }
 
 

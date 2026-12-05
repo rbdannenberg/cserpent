@@ -24,8 +24,8 @@
 // has ended, and entries in the chain might be lost.
 //
 // DICT_EMPTY and DICT_DELETED are be represented by two invalid
-// string pointers (1 and 2) because GC will not try to mark them
-// (they point to strings).
+// short string values because GC will not try to mark them
+// (they are self-contained boxed short strings).
 //
 // Deletion is a special problem: Since we replace deleted entries
 // special markers, the empty spaces in the hash table can all 
@@ -134,3 +134,5 @@ public:
 
 
 std::ostream& operator<<(std::ostream& os, Dict_ptr x);
+
+extern Dict_ptr empty_dict;

@@ -285,7 +285,8 @@ StringPtr operator+(StringPtr lhs, StringPtr rhs) {
 }
 */
 
-String subseq(const char *s, int64_t start, int64_t end) {
+String subseq(const char *s, int64_t start, int64_t end)
+{
     int64_t s_len = strlen(s);
     char rslt[256];
     if (end == std::numeric_limits<int64_t>::max()) {

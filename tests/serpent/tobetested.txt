@@ -1,4 +1,3 @@
-call
 ceiling
 char
 cnd

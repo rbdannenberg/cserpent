@@ -26,8 +26,13 @@
 #include "dict.h"
 #include <cstring>
 
+// these are "impossible" values used as markers. Since they short strings,
+// GC stops here. Initialized in runtime_init().
 Any DICT_EMPTY;
 Any DICT_DELETED;
+
+
+Dict_ptr empty_dict = NULL;  // initialized in runtime_init()
 
 
 Dict::Dict(Dict *d)
@@ -66,7 +71,7 @@ Array *Dict::get_keys()
     // len is number of entries * 2
     int64_t slots = array->size() & ~1;  // make it even, round down
     // slots is now how many slots to scan for keys
-    Array *result = new Array(used / 2, nil);
+    Array *result = new Array(num_keys(), nil);
     assert(result);
     LSET(sl_result, Any(result));  // save as local to avoid GC
     int j = 0; // where to put key
@@ -449,3 +454,4 @@ std::ostream &operator<<(std::ostream &os, Dict_ptr x)
     os << "}";
     return os;
 }
+
